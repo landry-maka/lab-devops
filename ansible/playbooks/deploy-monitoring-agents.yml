@@ -1,0 +1,141 @@
+---
+- name: Deploy Node Exporter and Promtail on all nodes
+  hosts: all
+  become: yes
+  vars:
+    node_exporter_version: "1.7.0"
+    loki_server: "192.168.1.42"
+
+  tasks:
+    - name: Check if Node Exporter is already installed
+      stat:
+        path: /usr/local/bin/node_exporter
+      register: node_exporter_installed
+
+    - name: Copy Node Exporter binary from Ansible controller
+      copy:
+        src: /usr/local/bin/node_exporter
+        dest: /usr/local/bin/node_exporter
+        mode: '0755'
+      when: not node_exporter_installed.stat.exists
+
+    - name: Fix SELinux context for Node Exporter
+      command: chcon -t bin_t /usr/local/bin/node_exporter
+      when:
+        - not node_exporter_installed.stat.exists
+        - ansible_selinux.status == "enabled"
+
+    - name: Create Node Exporter service
+      copy:
+        dest: /etc/systemd/system/node_exporter.service
+        content: |
+          [Unit]
+          Description=Node Exporter
+          After=network.target
+          [Service]
+          ExecStart=/usr/local/bin/node_exporter
+          Restart=on-failure
+          RestartSec=5s
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Enable and start Node Exporter
+      systemd:
+        name: node_exporter
+        daemon_reload: yes
+        enabled: yes
+        state: started
+
+    - name: Open port 9100 RHEL-like
+      firewalld:
+        port: 9100/tcp
+        permanent: yes
+        state: enabled
+        immediate: yes
+      when: ansible_pkg_mgr == "dnf"
+
+    - name: Open port 9100 Debian/Ubuntu
+      ufw:
+        rule: allow
+        port: "9100"
+        proto: tcp
+      when: ansible_pkg_mgr == "apt"
+
+    - name: Check if Promtail is already installed
+      stat:
+        path: /usr/local/bin/promtail
+      register: promtail_installed
+
+    - name: Copy Promtail binary from Ansible controller
+      copy:
+        src: /usr/bin/promtail
+        dest: /usr/local/bin/promtail
+        mode: '0755'
+      when: not promtail_installed.stat.exists
+
+    - name: Fix SELinux context for Promtail
+      command: chcon -t bin_t /usr/local/bin/promtail
+      when:
+        - not promtail_installed.stat.exists
+        - ansible_selinux.status == "enabled"
+
+    - name: Create Promtail config directory
+      file:
+        path: /etc/promtail
+        state: directory
+
+    - name: Create Promtail config
+      copy:
+        dest: /etc/promtail/config.yml
+        content: |
+          server:
+            http_listen_port: 9080
+            grpc_listen_port: 0
+          positions:
+            filename: /tmp/positions.yaml
+          clients:
+            - url: http://{{ loki_server }}:3100/loki/api/v1/push
+          scrape_configs:
+            - job_name: system
+              static_configs:
+                - targets: [localhost]
+                  labels:
+                    job: varlogs
+                    host: {{ inventory_hostname }}
+                    __path__: /var/log/*.log
+
+    - name: Create Promtail service
+      copy:
+        dest: /etc/systemd/system/promtail.service
+        content: |
+          [Unit]
+          Description=Promtail
+          After=network.target
+          [Service]
+          ExecStart=/usr/local/bin/promtail -config.file=/etc/promtail/config.yml
+          Restart=on-failure
+          RestartSec=5s
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Enable and start Promtail
+      systemd:
+        name: promtail
+        daemon_reload: yes
+        enabled: yes
+        state: started
+
+    - name: Open port 9080 RHEL-like
+      firewalld:
+        port: 9080/tcp
+        permanent: yes
+        state: enabled
+        immediate: yes
+      when: ansible_pkg_mgr == "dnf"
+
+    - name: Open port 9080 Debian/Ubuntu
+      ufw:
+        rule: allow
+        port: "9080"
+        proto: tcp
+      when: ansible_pkg_mgr == "apt"
