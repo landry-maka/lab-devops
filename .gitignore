@@ -1,0 +1,5 @@
+*.retry
+*.log
+*.secret
+.env
+vault_password
