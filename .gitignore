@@ -3,3 +3,5 @@
 *.secret
 .env
 vault_password
+kubeconfig*
+.kube/
