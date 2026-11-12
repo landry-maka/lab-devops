@@ -1,0 +1,32 @@
+global:
+  scrape_interval: 15s
+
+rule_files:
+  - alerts.yml
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'node_exporter_lab'
+    static_configs:
+      - targets:
+          - '192.168.1.42:9100'  # AlmaLinux-Grafana
+          - '192.168.1.50:9100'  # Rocky-k8s
+          - '192.168.1.29:9100'  # Ubuntu-M1
+          - '192.168.1.25:9100'  # AlmaLinux-M1
+          - '192.168.1.49:9100'  # Rocky-ansible
+          - '192.168.1.7:9100'   # Ubuntu-M2
+          - '192.168.1.13:9100'  # Oracle-M2
+          - '192.168.1.48:9100'  # Debian-M2
+          - '192.168.1.43:9100'  # AlmaLinux-M2
+        labels:
+          lab: 'homelab'
+
+  - job_name: 'kube-state-metrics'
+    static_configs:
+      - targets: ['192.168.1.29:30808']
+        labels:
+          lab: 'homelab'
+          cluster: 'homelab'
