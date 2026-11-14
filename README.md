@@ -87,14 +87,20 @@ lab-devops/
 
 ## Captures d'écran
 
-> À ajouter dans `docs/images/` puis référencer ici :
-> `![Prometheus targets](docs/images/prometheus-targets.png)`
-![Splunk Cloud : logs d'oracle-m2](docs/images/splunk-oracle-m2.png)
+### Prometheus : cibles supervisées (9/9 UP)
+![Prometheus targets](docs/images/prometheus-targets.png)
 
-- Prometheus : cibles 9/9 UP
-- Grafana : Node Exporter Full
-- Grafana : dashboard Kubernetes
-- Zabbix : liste des 9 hôtes
+### Grafana : Node Exporter Full
+![Grafana Node Exporter](docs/images/grafana-node-exporter.png)
+
+### Grafana : dashboard Kubernetes
+![Grafana Kubernetes](docs/images/grafana-kubernetes.png)
+
+### Zabbix : 9 hôtes supervisés
+![Zabbix hôtes](docs/images/zabbix-hotes.png)
+
+### Splunk Cloud : logs d'oracle-m2
+![Splunk Cloud : logs d'oracle-m2](docs/images/splunk-oracle-m2.png)
 
 ## En cours / prévu
 
