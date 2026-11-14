@@ -1,5 +1,3 @@
-# Lab DevOps
-Stack: Ansible · Kubernetes · Prometheus · Grafana · Zabbix · Splunk
 # Lab DevOps : plateforme d'observabilité et d'automatisation
 
 Infrastructure homelab de **9 machines virtuelles** (5 distributions Linux) reproduisant une architecture d'entreprise : monitoring, centralisation des logs, automatisation, Kubernetes et gestion de configuration versionnée.
@@ -18,7 +16,7 @@ Infrastructure homelab de **9 machines virtuelles** (5 distributions Linux) repr
 | alma-m1 | 192.168.1.25 | AlmaLinux 9 | Kubernetes worker |
 | rocky-ansible | 192.168.1.49 | Rocky Linux 9 | Contrôleur Ansible, Git, kubectl, Helm |
 | ubuntu-m2 | 192.168.1.7 | Ubuntu 24.04 | Zabbix 6.4 + PostgreSQL |
-| oracle-m2 | 192.168.1.13 | Oracle Linux 9 | Cible Ansible (Splunk Forwarder prévu) |
+| oracle-m2 | 192.168.1.13 | Oracle Linux 9 | Cible Ansible (Splunk Universal Forwarder) |
 | debian-m2 | 192.168.1.48 | Debian 12 | Cible Ansible |
 | alma-m2 | 192.168.1.43 | AlmaLinux 9 | Cible Ansible |
 
@@ -45,6 +43,9 @@ kube-state-metrics (Helm) --> Prometheus --> Grafana
 ### Automatisation
 - **Ansible** : inventaire groupé, accès par clés SSH ed25519, playbooks idempotents (`install-zabbix-agent.yml`) gérant RHEL et Debian/Ubuntu.
 - **Git / GitHub** : dépôt structuré, commits conventionnels, `.gitignore` protégeant les secrets.
+
+### Logs cloud
+- **Splunk Universal Forwarder** sur oracle-m2 : logs `/var/log/messages` envoyés en TLS vers Splunk Cloud.
 
 ### Kubernetes
 - Cluster **kubeadm 1.29**, 3 nœuds, containerd, réseau Flannel.
@@ -88,6 +89,7 @@ lab-devops/
 
 > À ajouter dans `docs/images/` puis référencer ici :
 > `![Prometheus targets](docs/images/prometheus-targets.png)`
+![Splunk Cloud : logs d'oracle-m2](docs/images/splunk-oracle-m2.png)
 
 - Prometheus : cibles 9/9 UP
 - Grafana : Node Exporter Full
@@ -96,7 +98,7 @@ lab-devops/
 
 ## En cours / prévu
 
-- [ ] Splunk Universal Forwarder (Oracle Linux)
+- [x] Splunk Universal Forwarder (Oracle Linux)
 - [ ] AWX dans Kubernetes
 - [ ] Pipeline CI/CD avec GitHub Actions
 - [ ] GitOps avec ArgoCD
