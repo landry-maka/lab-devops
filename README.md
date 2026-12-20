@@ -102,6 +102,10 @@ lab-devops/
 ### Splunk Cloud : logs d'oracle-m2
 ![Splunk Cloud : logs d'oracle-m2](docs/images/splunk-oracle-m2.png)
 
+### Alertes : NodeDown (Prometheus puis Alertmanager)
+![Alerte dans Prometheus](docs/images/alerte-prometheus-nodedown.png)
+![Alerte dans Alertmanager](docs/images/alerte-alertmanager-nodedown.png)
+
 ## En cours / prévu
 
 - [x] Splunk Universal Forwarder (Oracle Linux)
